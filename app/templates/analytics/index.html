@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Аналитика — SubTracker{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-3"><i class="bi bi-bar-chart-line me-2"></i>Аналитика расходов</h2>
+
+{# Подсказка о пересчёте валют. alert-info без alert-dismissible —
+   не должна автоматически исчезать (см. main.js). Показываем, только
+   если среди подписок вообще встречаются курсы (exchange_rates всегда
+   непустой словарь — USD/EUR — поэтому подсказка видна постоянно). #}
+<div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="alert">
+  <i class="bi bi-info-circle fs-5"></i>
+  <div>
+    Все суммы на этой странице пересчитаны в рубли (₽).
+    Курсы:
+    {% for code, rate in exchange_rates.items() %}
+      1 {{ code }} = {{ rate | round(2) }} ₽{% if not loop.last %}, {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+{# ── Карточки с метриками ── #}
+<div class="row g-3 mb-4">
+
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">Активных подписок</div>
+      <div class="fs-2 fw-bold text-primary">{{ active_count }}</div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">Расходы/месяц</div>
+      <div class="fs-2 fw-bold text-danger">{{ total_monthly }} ₽</div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">Расходы/год</div>
+      <div class="fs-2 fw-bold text-warning">{{ total_yearly }} ₽</div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-6">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">Средняя подписка</div>
+      <div class="fs-2 fw-bold text-success">{{ avg_per_sub }} ₽</div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Графики ── #}
+<div class="row g-3 mb-4">
+
+  {# Donut chart — расходы по категориям #}
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title">По категориям</h5>
+        {# <canvas> — HTML5 элемент, Chart.js рисует графики внутри него.
+           id используется JavaScript для поиска элемента. #}
+        {% if active_count > 0 %}
+          <canvas id="pieChart" height="260"></canvas>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-pie-chart fs-1"></i>
+            <p class="mt-2">Нет данных</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# Horizontal bar — топ подписок #}
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title">Топ подписок (₽/мес)</h5>
+        {% if active_count > 0 %}
+          <canvas id="barChart" height="260"></canvas>
+        {% else %}
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-bar-chart fs-1"></i>
+            <p class="mt-2">Нет данных</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Прогноз расходов ── #}
+{% if active_count > 0 %}
+<h4 class="mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Прогноз расходов</h4>
+<div class="row g-3 mb-3">
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">На 3 месяца</div>
+      <div class="fs-3 fw-bold text-primary">{{ forecast_3 }} ₽</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">На 6 месяцев</div>
+      <div class="fs-3 fw-bold text-primary">{{ forecast_6 }} ₽</div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm text-center p-3">
+      <div class="text-muted small">На 12 месяцев</div>
+      <div class="fs-3 fw-bold text-primary">{{ forecast_12 }} ₽</div>
+    </div>
+  </div>
+
+</div>
+{% endif %}
+
+{# Line chart — история платежей (сплошная линия) + прогноз (пунктир) #}
+{% if combined_labels != '[]' %}
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">История платежей и прогноз</h5>
+        <canvas id="lineChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ── Ближайшие платежи ── #}
+{% if upcoming %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white">
+    <h5 class="mb-0"><i class="bi bi-calendar3 me-2"></i>Ближайшие платежи (30 дней)</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Сервис</th>
+          <th>Сумма</th>
+          <th>Дата</th>
+          <th>Осталось</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in upcoming %}
+          {% set days_left = (sub.next_billing_date - today).days %}
+          <tr>
+            <td class="fw-semibold">{{ sub.service.name }}</td>
+            <td>{{ sub.price }} {{ sub.currency }}</td>
+            <td>{{ sub.next_billing_date.strftime('%d.%m.%Y') }}</td>
+            <td>
+              {% if days_left == 0 %}
+                <span class="badge bg-danger">Сегодня</span>
+              {% elif days_left <= 3 %}
+                <span class="badge bg-warning text-dark">{{ days_left }} дн.</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ days_left }} дн.</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{# block scripts — добавляем Chart.js только на страницу аналитики #}
+{% block scripts %}
+{# Chart.js подключается с CDN #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+  // Данные переданы из Flask через json.dumps() как JSON-строки.
+  // JSON.parse() превращает JSON-строку в JavaScript массив.
+  const pieLabels  = JSON.parse('{{ pie_labels | safe }}');
+  const pieValues  = JSON.parse('{{ pie_values | safe }}');
+  const pieColors  = JSON.parse('{{ pie_colors | safe }}');
+
+  const barLabels  = JSON.parse('{{ bar_labels | safe }}');
+  const barValues  = JSON.parse('{{ bar_values | safe }}');
+  const barColors  = JSON.parse('{{ bar_colors | safe }}');
+
+  // combinedLabels — общая ось X для графика "история + прогноз".
+  // historyDataset — точки истории, далее null (прогнозные месяцы пустые).
+  // forecastDataset — null на месте истории, затем прогноз (с повтором
+  // последней точки истории, чтобы пунктир продолжал сплошную линию без разрыва).
+  const combinedLabels  = JSON.parse('{{ combined_labels | safe }}');
+  const historyDataset  = JSON.parse('{{ history_dataset | safe }}');
+  const forecastDataset = JSON.parse('{{ forecast_dataset | safe }}');
+
+  // Donut chart (тип 'doughnut') — расходы по категориям
+  if (pieValues.length > 0) {
+    // document.getElementById() — находим <canvas> по id
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx) {
+      new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: pieLabels,     // Названия категорий
+          datasets: [{
+            data: pieValues,     // Суммы по категориям
+            backgroundColor: pieColors,  // Цвета из Category.color
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          // plugins.legend — настройки легенды (список категорий)
+          plugins: {
+            legend: { position: 'right' },
+            // tooltip — всплывающая подсказка при наведении
+            tooltip: {
+              callbacks: {
+                // label — форматируем подпись: "Видео: 599 ₽"
+                label: ctx => ` ${ctx.label}: ${ctx.parsed.toFixed(0)} ₽`
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // Horizontal bar chart — топ подписок
+  if (barValues.length > 0) {
+    const barCtx = document.getElementById('barChart');
+    if (barCtx) {
+      new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: barLabels,
+          datasets: [{
+            label: '₽/мес',
+            data: barValues,
+            backgroundColor: barColors,
+            borderRadius: 6   // Скруглённые углы баров
+          }]
+        },
+        options: {
+          // indexAxis: 'y' — горизонтальный bar chart
+          indexAxis: 'y',
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              // beginAtZero: true — ось X начинается с 0
+              beginAtZero: true,
+              ticks: { callback: v => v + ' ₽' }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  // Line chart — история платежей (сплошная линия) + прогноз (пунктир)
+  if (combinedLabels.length > 0) {
+    const lineCtx = document.getElementById('lineChart');
+    if (lineCtx) {
+      new Chart(lineCtx, {
+        type: 'line',
+        data: {
+          labels: combinedLabels,
+          datasets: [
+            {
+              label: 'Оплачено, ₽',
+              data: historyDataset,
+              borderColor: '#0d6efd',
+              backgroundColor: 'rgba(13,110,253,0.1)',
+              fill: true,             // Заливка под линией
+              tension: 0.3,           // Сглаживание линии (0 = прямые углы)
+              pointRadius: 4,
+              spanGaps: false         // null обрывает линию (история не "тянется" в прогноз)
+            },
+            {
+              label: 'Прогноз, ₽',
+              data: forecastDataset,
+              borderColor: '#6c757d',
+              backgroundColor: 'transparent',
+              borderDash: [6, 4],     // Пунктирная линия
+              tension: 0.3,
+              pointRadius: 3,
+              spanGaps: true          // Соединяем точки прогноза через null-промежутки истории
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: true, position: 'top' } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { callback: v => v + ' ₽' }
+            }
+          }
+        }
+      });
+    }
+  }
+</script>
+{% endblock %}

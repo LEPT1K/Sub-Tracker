@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить подписку — SubTracker{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+
+        <h4 class="mb-4">
+          <i class="bi bi-plus-circle me-2 text-success"></i>Новая подписка
+        </h4>
+
+        <form action="" method="post" novalidate>
+          {# CSRF-токен — обязателен для всех POST-форм #}
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.service_name.label(class="form-label fw-semibold") }}
+            {{ form.service_name(
+                class="form-control" + (" is-invalid" if form.service_name.errors else ""),
+                placeholder="Например: Netflix, Spotify, Notion...",
+                autocomplete="off"
+            ) }}
+            {% for error in form.service_name.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.category_id.label(class="form-label fw-semibold") }}
+            {# form-select — Bootstrap-стилизация для <select> #}
+            {{ form.category_id(class="form-select" + (" is-invalid" if form.category_id.errors else "")) }}
+            {% for error in form.category_id.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# Цена и валюта в одной строке через row #}
+          <div class="row mb-3 g-2">
+            <div class="col-8">
+              {{ form.price.label(class="form-label fw-semibold") }}
+              {{ form.price(
+                  class="form-control" + (" is-invalid" if form.price.errors else ""),
+                  placeholder="0.00"
+              ) }}
+              {% for error in form.price.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-4">
+              {{ form.currency.label(class="form-label fw-semibold") }}
+              {{ form.currency(class="form-select") }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            {{ form.billing_cycle.label(class="form-label fw-semibold") }}
+            {{ form.billing_cycle(class="form-select") }}
+          </div>
+
+          <div class="mb-3">
+            {{ form.next_billing_date.label(class="form-label fw-semibold") }}
+            {{ form.next_billing_date(
+                class="form-control" + (" is-invalid" if form.next_billing_date.errors else ""),
+                type="date"
+            ) }}
+            {% for error in form.next_billing_date.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-4">
+            {{ form.notes.label(class="form-label fw-semibold") }}
+            {{ form.notes(
+                class="form-control",
+                rows="2",
+                placeholder="Тариф, аккаунт, заметки..."
+            ) }}
+          </div>
+
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-success flex-grow-1") }}
+            <a href="{{ url_for('main.subscriptions') }}" class="btn btn-outline-secondary">
+              Отмена
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

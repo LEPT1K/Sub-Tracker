@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — SubTracker{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4"><i class="bi bi-person-circle me-2"></i>Профиль</h2>
+
+<div class="row g-3">
+
+  {# ── Левая колонка: статистика аккаунта ── #}
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4 text-center">
+
+        {# Аватар-заглушка: первая буква имени пользователя в кружке.
+           text-uppercase делает букву заглавной независимо от того,
+           как пользователь ввёл имя. #}
+        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center
+                    bg-primary text-white rounded-circle fs-1 fw-bold"
+             style="width: 96px; height: 96px;">
+          <span class="text-uppercase">{{ current_user.username[0] }}</span>
+        </div>
+
+        <h5 class="mb-1">{{ current_user.username }}</h5>
+        <div class="text-muted small mb-3">{{ current_user.email }}</div>
+
+        <hr>
+
+        {# Статистика аккаунта, посчитанная в routes.py #}
+        <div class="d-flex justify-content-between text-start small mb-2">
+          <span class="text-muted">Зарегистрирован</span>
+          <span class="fw-semibold">{{ days_registered }} дн. назад</span>
+        </div>
+        <div class="d-flex justify-content-between text-start small mb-2">
+          <span class="text-muted">Всего подписок</span>
+          <span class="fw-semibold">{{ total_subs }}</span>
+        </div>
+        <div class="d-flex justify-content-between text-start small">
+          <span class="text-muted">Активных подписок</span>
+          <span class="fw-semibold">{{ active_subs_count }}</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  {# ── Правая колонка: формы редактирования ── #}
+  <div class="col-md-8">
+
+    {# Форма 1: имя пользователя и email #}
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body p-4">
+        <h5 class="card-title mb-3">
+          <i class="bi bi-pencil-square me-2"></i>Основные данные
+        </h5>
+
+        <form action="" method="post" novalidate>
+          {{ profile_form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ profile_form.username.label(class="form-label fw-semibold") }}
+            {{ profile_form.username(
+                class="form-control" + (" is-invalid" if profile_form.username.errors else "")
+            ) }}
+            {% for error in profile_form.username.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            {{ profile_form.email.label(class="form-label fw-semibold") }}
+            {{ profile_form.email(
+                class="form-control" + (" is-invalid" if profile_form.email.errors else "")
+            ) }}
+            {% for error in profile_form.email.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {{ profile_form.submit_profile(class="btn btn-primary") }}
+        </form>
+      </div>
+    </div>
+
+    {# Форма 2: смена пароля #}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h5 class="card-title mb-3">
+          <i class="bi bi-shield-lock me-2"></i>Смена пароля
+        </h5>
+
+        <form action="" method="post" novalidate>
+          {{ password_form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ password_form.current_password.label(class="form-label fw-semibold") }}
+            {{ password_form.current_password(
+                class="form-control" + (" is-invalid" if password_form.current_password.errors else "")
+            ) }}
+            {% for error in password_form.current_password.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row g-2">
+            <div class="col-md-6 mb-3">
+              {{ password_form.new_password.label(class="form-label fw-semibold") }}
+              {{ password_form.new_password(
+                  class="form-control" + (" is-invalid" if password_form.new_password.errors else "")
+              ) }}
+              {% for error in password_form.new_password.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              {{ password_form.new_password2.label(class="form-label fw-semibold") }}
+              {{ password_form.new_password2(
+                  class="form-control" + (" is-invalid" if password_form.new_password2.errors else "")
+              ) }}
+              {% for error in password_form.new_password2.errors %}
+                <div class="invalid-feedback">{{ error }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          {{ password_form.submit_password(class="btn btn-outline-primary") }}
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
