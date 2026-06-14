@@ -1,0 +1,20 @@
+# Виртуальное окружение
+.venv/
+
+# Переменные окружения (содержат секреты)
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Загруженные пользователями файлы (аватары)
+app/static/uploads/
+
+# Артефакты сборки PyInstaller
+/build/
+/dist/
+Sub-Tracker.spec
+
+# IDE
+.claude/

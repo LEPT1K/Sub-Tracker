@@ -1,0 +1,127 @@
+/* ============================================================
+   style.css — кастомные стили поверх Bootstrap 5.
+   Bootstrap уже даёт нам большинство стилей, здесь только
+   специфика нашего приложения.
+   ============================================================ */
+
+/* ── Глобальные переменные CSS ────────────────────────────────
+   :root — псевдокласс корневого элемента (html).
+   CSS-переменные (--имя) можно переиспользовать через var(--имя).
+   ─────────────────────────────────────────────────────────── */
+:root {
+  --transition-speed: 0.2s;
+}
+
+/* ── Базовые стили ──────────────────────────────────────────── */
+body {
+  font-size: 0.925rem;
+}
+
+/* Иконка-блок в stat-карточках дашборда.
+   Задаём фиксированный размер и выравниваем иконку по центру. */
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;  /* flex-shrink: 0 — не сжимается в flex-контейнере */
+}
+
+/* ── Бейджи статуса подписки ────────────────────────────────
+   Классы .status-active, .status-paused, .status-cancelled
+   используются в шаблонах: <span class="badge status-{{ sub.status }}">
+   ─────────────────────────────────────────────────────────── */
+.badge.status-active {
+  background-color: #198754;  /* Bootstrap green */
+  color: #fff;
+}
+
+.badge.status-paused {
+  background-color: #fd7e14;  /* Bootstrap orange */
+  color: #fff;
+}
+
+.badge.status-cancelled {
+  background-color: #6c757d;  /* Bootstrap gray */
+  color: #fff;
+}
+
+/* ── Карточки ── */
+.card {
+  /* transition — плавное изменение свойства при наведении.
+     var(--transition-speed) = 0.2s из переменной выше. */
+  transition: box-shadow var(--transition-speed) ease;
+  border-radius: 12px !important;
+}
+
+.card:hover {
+  /* !important переопределяет Bootstrap inline-shadow */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ── Таблицы ── */
+.table > :not(caption) > * > * {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Строки отменённых подписок — полупрозрачные */
+tr.table-secondary td {
+  opacity: 0.65;
+}
+
+/* ── Навигация ── */
+.navbar-brand {
+  font-size: 1.2rem;
+  letter-spacing: -0.5px;
+}
+
+.navbar-nav .nav-link.active {
+  color: #fff !important;
+  font-weight: 600;
+}
+
+/* ── Формы ── */
+.form-control:focus,
+.form-select:focus {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+
+/* ── Пустые состояния ── */
+.text-center .display-1 {
+  opacity: 0.3;
+}
+
+/* ── Мобильные корректировки ──────────────────────────────────
+   @media — применяется только если ширина экрана <= 576px
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  h2 { font-size: 1.4rem; }
+  .fs-2 { font-size: 1.4rem !important; }
+}
+
+/* ── Тёмная тема ────────────────────────────────────────────────
+   Bootstrap 5.3 сам перекрашивает большинство компонентов через
+   CSS-переменные при [data-bs-theme="dark"] на <html>. Но утилиты
+   .bg-white и .table-light задают ЛИТЕРАЛЬНЫЙ белый/светло-серый
+   цвет (не зависят от темы) — переопределяем их вручную, иначе
+   в тёмном режиме они остаются светлыми "пятнами".
+   ─────────────────────────────────────────────────────────── */
+[data-bs-theme="dark"] .bg-white {
+  background-color: var(--bs-card-bg) !important;
+}
+
+[data-bs-theme="dark"] .table-light {
+  --bs-table-bg: var(--bs-tertiary-bg);
+  --bs-table-color: var(--bs-emphasis-color);
+}
+
+#theme-toggle {
+  transition: transform var(--transition-speed) ease;
+}
+
+#theme-toggle:hover {
+  transform: rotate(20deg);
+}

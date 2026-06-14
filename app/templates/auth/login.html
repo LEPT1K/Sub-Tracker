@@ -1,0 +1,82 @@
+{# Наследуем разметку из base.html — подставляем свой контент в блок content #}
+{% extends "base.html" %}
+
+{% block title %}Вход — SubTracker{% endblock %}
+
+{% block content %}
+{# Центрируем форму: row + justify-content-center + offset колонки #}
+<div class="row justify-content-center">
+  <div class="col-md-5 col-lg-4">
+
+    <div class="card shadow-sm mt-3">
+      <div class="card-body p-4">
+
+        <h4 class="card-title text-center mb-4">
+          <i class="bi bi-lock me-2"></i>Вход в SubTracker
+        </h4>
+
+        {#
+          action="" — форма отправляется на тот же URL (POST /auth/login).
+          method="post" — данные передаются в теле запроса, не в URL.
+          novalidate — отключаем браузерную валидацию, используем Flask-WTF.
+        #}
+        <form action="" method="post" novalidate>
+          {#
+            form.hidden_tag() — вставляет скрытое поле с CSRF-токеном:
+            <input type="hidden" name="csrf_token" value="...">
+            Без него Flask-WTF отклонит форму с ошибкой 400.
+          #}
+          {{ form.hidden_tag() }}
+
+          {# ── Поле Email ── #}
+          <div class="mb-3">
+            {# form.email.label — рендерит <label for="email">Email</label> #}
+            {{ form.email.label(class="form-label") }}
+            {#
+              form.email() — рендерит <input type="text" ...>.
+              class= задаёт CSS-классы Bootstrap.
+              'is-invalid' добавляется только если есть ошибки валидации.
+            #}
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""),
+                          placeholder="you@example.com", autofocus=true) }}
+            {# Показываем ошибки валидации под полем #}
+            {% for error in form.email.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# ── Поле Пароль ── #}
+          <div class="mb-3">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
+                             placeholder="••••••••") }}
+            {% for error in form.password.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# ── Чекбокс "Запомнить меня" ── #}
+          <div class="mb-3 form-check">
+            {# form.remember_me() рендерит <input type="checkbox"> #}
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label") }}
+          </div>
+
+          {# ── Кнопка отправки ── #}
+          {# form.submit() рендерит <input type="submit" value="Войти"> #}
+          {{ form.submit(class="btn btn-primary w-100") }}
+        </form>
+
+        <hr>
+        <p class="text-center mb-0 small">
+          Нет аккаунта?
+          {# url_for генерирует URL по имени маршрута: 'auth.register' → /auth/register #}
+          <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a>
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

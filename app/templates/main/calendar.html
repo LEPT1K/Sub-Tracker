@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Календарь платежей — SubTracker{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0"><i class="bi bi-calendar3 me-2"></i>Календарь платежей</h2>
+</div>
+
+{# Легенда: зелёный — уже оплаченные платежи, остальные цвета — цвет
+   категории/подписки для предстоящих списаний. #}
+<div class="d-flex align-items-center gap-3 mb-3 small text-muted flex-wrap">
+  <span><span class="legend-dot" style="background:#198754"></span>Оплачено</span>
+  <span><span class="legend-dot" style="background:#6c757d"></span>Предстоящее списание (цвет = категория/подписка)</span>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div id="calendar"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{# FullCalendar v6 — единый файл содержит JS + CSS, без отдельного <link> #}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales-all.global.min.js"></script>
+
+<style>
+  .legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var calendarEl = document.getElementById('calendar');
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      locale: 'ru',
+      // На телефонах сразу показываем список — таблица месяца не влезает
+      initialView: window.innerWidth < 576 ? 'listMonth' : 'dayGridMonth',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,dayGridWeek,listMonth'
+      },
+      height: 'auto',
+      // FullCalendar сам подставит ?start=...&end=... видимого диапазона
+      events: "{{ url_for('main.calendar_events') }}",
+      eventClick: function (info) {
+        // Переход по url события (страница редактирования подписки)
+        // вместо открытия в новой вкладке/перехода по умолчанию.
+        if (info.event.url) {
+          info.jsEvent.preventDefault();
+          window.location.href = info.event.url;
+        }
+      }
+    });
+
+    calendar.render();
+  });
+</script>
+{% endblock %}

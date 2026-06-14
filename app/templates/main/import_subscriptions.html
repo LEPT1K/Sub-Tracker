@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Импорт подписок — SubTracker{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+
+        <h4 class="mb-3">
+          <i class="bi bi-upload me-2 text-primary"></i>Импорт подписок из CSV
+        </h4>
+
+        {# Краткая инструкция по формату файла #}
+        <div class="alert alert-info small">
+          <p class="mb-2">Файл должен быть в формате CSV со столбцами (в первой строке — заголовок):</p>
+          <code>service_name, category, price, currency, billing_cycle, next_billing_date, status, notes</code>
+          <ul class="mb-0 mt-2">
+            <li><code>price</code> — число, например <code>599.00</code></li>
+            <li><code>currency</code> — RUB, USD или EUR (по умолчанию RUB)</li>
+            <li><code>billing_cycle</code> — weekly, monthly, quarterly или yearly</li>
+            <li><code>next_billing_date</code> — дата в формате <code>YYYY-MM-DD</code></li>
+            <li><code>status</code> — active, paused или cancelled</li>
+          </ul>
+        </div>
+
+        <p class="text-muted small">
+          Не знаете, как должен выглядеть файл? Сначала
+          <a href="{{ url_for('main.export_csv') }}">экспортируйте</a>
+          текущие подписки — получите файл нужного формата с примером.
+        </p>
+
+        {# enctype="multipart/form-data" — ОБЯЗАТЕЛЕН для форм с загрузкой файлов.
+           Без него браузер отправит только имя файла, а не его содержимое. #}
+        <form action="" method="post" enctype="multipart/form-data" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3">
+            {{ form.file.label(class="form-label fw-semibold") }}
+            {{ form.file(
+                class="form-control" + (" is-invalid" if form.file.errors else "")
+            ) }}
+            {% for error in form.file.errors %}
+              <div class="invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary flex-grow-1") }}
+            <a href="{{ url_for('main.subscriptions') }}" class="btn btn-outline-secondary">
+              Отмена
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
